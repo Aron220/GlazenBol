@@ -13,15 +13,16 @@ Browser extension for bol.com that injects a collapsible control panel to clean 
 
 ## Structure
 
-- `manifest.json` — Firefox MV2 manifest wired to bol.com.
+- `manifest.firefox.json` — Firefox MV2 manifest wired to bol.com.
 - `manifest.chrome.json` — Chrome MV3 manifest wired to bol.com.
+- `manifest.json` — copy of the Chrome manifest, so the folder loads unpacked in Chrome.
 - `src/background/index.js` — background script placeholder.
 - `src/content/loader.js` — light content script that lazy-loads the real app.
 - `src/content/main.js` — bootstraps the injected UI inside a shadow root.
 - `src/content/filters/` — DOM filters (sponsored listings, ads, merkloos, Goede Keuze, verkoop door bol, seller/brand blocking).
 - `src/content/ui/` — panel, floating button, welcome overlay, empty-page toast.
 - `src/content/state/` — stores for toggles, blocked sellers, blocked brands.
-- `src/content/utils/` — DOM helpers and storage wrapper.
+- `src/content/utils/` — DOM helpers, storage wrapper, seller/sponsored detection and `domWatcher.js` (one shared MutationObserver that ignores GlazenBol's own changes).
 - `src/content/styles/panel.css` — isolated styles for the injected panel.
 - `src/shared/constants.js` — toggle metadata, storage keys, default sort options.
 
@@ -29,7 +30,7 @@ Browser extension for bol.com that injects a collapsible control panel to clean 
 
 Firefox
 1) In Firefox, open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.  
-2) Select this project folder (it must contain `manifest.json`).  
+2) Run `./scripts/build-firefox.sh` and select `dist/firefox/manifest.json`.  
 3) Visit bol.com and you should see the panel anchored at bottom-right. Collapse it to reveal the floating button.
 
 Chrome
@@ -52,4 +53,4 @@ Firefox
 - Extend filter coverage as bol.com layout changes.
 - Add release automation for the Chrome Web Store and AMO.
 
-Note: `manifest.json` is MV2 for Firefox. Use `manifest.chrome.json` (MV3) when targeting Chromium-only.
+Note: Firefox uses the MV2 manifest (`manifest.firefox.json`), Chrome the MV3 one (`manifest.chrome.json`). Keep the version numbers in all three manifests in sync.

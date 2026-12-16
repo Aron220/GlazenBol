@@ -60,7 +60,7 @@ export const DEFAULT_TOGGLES = [
       '<defs><clipPath id="clip0_289_726"><rect width="20" height="20" fill="white"></rect></clipPath></defs>' +
       "</svg>",
     badgeAlt: "Goede Keuze label",
-    tooltip: "Toont alleen producten met het label Goede keuze of Duurzame keuze.",
+    tooltip: "Toont alleen producten met het label Goede keuze of Duurzame keuze. Staat dat label bij geen enkel product op de pagina, dan blijft alles zichtbaar.",
     enabled: false
   },
   {

@@ -138,14 +138,14 @@ export function createWelcomeOverlay() {
   });
 }
 
-export function createUpdateOverlay({ version, highlights }) {
+export function createUpdateOverlay({ version, intro, highlights, note }) {
   const titleSuffix = version ? ` (${version})` : "";
   return createInfoOverlay({
     eyebrowText: "Nieuwe update",
     titleText: `Wat is er nieuw?${titleSuffix}`,
-    introText: "Je kunt nu filters omdraaien met de nieuwe Behalve-modus.",
+    introText: intro,
     steps: highlights,
-    noteText: "Open een filter en kies welke opties je juist wilt uitsluiten.",
+    noteText: note,
     buttonText: "Top, bedankt"
   });
 }

@@ -4,6 +4,7 @@ import { normalizeText } from "../utils/textUtils.js";
 import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
+import { watchDom } from "../utils/domWatcher.js";
 
 import { BRAND_LINK_SELECTOR, PRODUCT_LINK_SELECTOR } from "../utils/selectors.js";
 
@@ -20,6 +21,7 @@ function getBrandText(listingEl) {
 
 export function createMerkloosFilter() {
   let enabled = true;
+  let unwatch = null;
   const { hide, show } = createVisibilityHelpers(MERKLOOS_HIDDEN_ATTR);
 
   const scan = () => {
@@ -51,12 +53,8 @@ export function createMerkloosFilter() {
 
   const { schedule: scheduleScan, clear: clearScan } = createDebouncedScanner(scan, TIMING.FILTER_SCAN_DEBOUNCE);
 
-  const observer = new MutationObserver(() => {
-    scheduleScan();
-  });
-
   const observe = () => {
-    observer.observe(document.body, { childList: true, subtree: true });
+    if (!unwatch) unwatch = watchDom(scheduleScan);
     scheduleScan();
   };
 
@@ -66,7 +64,8 @@ export function createMerkloosFilter() {
   };
 
   const destroy = () => {
-    observer.disconnect();
+    if (unwatch) unwatch();
+    unwatch = null;
     clearScan();
     document.querySelectorAll(`[${MERKLOOS_HIDDEN_ATTR}="true"]`).forEach(show);
   };

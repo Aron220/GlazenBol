@@ -11,9 +11,5 @@ export const BRAND_LINK_SELECTOR = 'a[href*="/b/"], a[href*="/pb/"]';
 
 // Listing container markers
 export const LISTING_DATA_SELECTOR = '[data-bltgi*="ProductList"], [data-bltgh*="ProductList"]';
-export const LISTING_CONTAINER_SELECTOR = `${LISTING_DATA_SELECTOR}, [data-test*="product"], [role="listitem"], article, li`;
 
-// Sponsored/Ad selectors
-export const AD_BADGE_SELECTOR = "span.text-12";
-export const SPONSORED_BADGE_SELECTOR = "span.text-12.text-neutral-text-medium";
-export const VISIBLE_TEXT_SELECTOR = "span, div, p";
+// Sponsored content is detected in sponsoredDetection.js via bol's ad icon.

@@ -4,17 +4,19 @@ import { normalizeText } from "../utils/textUtils.js";
 import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
+import { watchDom } from "../utils/domWatcher.js";
 
-const GOOD_CHOICE_LABELS = ["goede keuze", "duurzame keuze"];
+const GOOD_CHOICE_PATTERN = /^(goede|duurzame) keuze$/;
+const LABEL_ATTRS = ["aria-label", "alt", "title"];
 
 function isGoodChoiceLabel(text) {
-  const normalized = normalizeText(text);
-  return GOOD_CHOICE_LABELS.some((label) => normalized === label);
+  return GOOD_CHOICE_PATTERN.test(normalizeText(text).replace(/\s+/g, " "));
 }
 
 function collectListings() {
   const listings = new Set();
-  document.querySelectorAll(PRODUCT_LINK_SELECTOR).forEach((link) => {
+  const main = document.querySelector("main") || document.body;
+  main.querySelectorAll(PRODUCT_LINK_SELECTOR).forEach((link) => {
     const listing = findListingRoot(link);
     if (listing) listings.add(listing);
   });
@@ -22,57 +24,46 @@ function collectListings() {
 }
 
 function listingHasGoodChoice(listing) {
-  const candidates = listing.querySelectorAll("span, div, p");
-  for (const el of candidates) {
-    if (isGoodChoiceLabel(el.textContent)) return true;
+  for (const el of listing.querySelectorAll("span, div, p")) {
+    if (el.children.length === 0 && isGoodChoiceLabel(el.textContent)) return true;
+  }
+  for (const el of listing.querySelectorAll("[aria-label], img[alt], [title]")) {
+    if (LABEL_ATTRS.some((attr) => isGoodChoiceLabel(el.getAttribute(attr)))) return true;
   }
   return false;
 }
 
 export function createGoedeKeuzeFilter() {
   let enabled = true;
+  let unwatch = null;
   const { hide, show } = createVisibilityHelpers(GOEDE_KEUZE_HIDDEN_ATTR);
 
   const scan = () => {
-    const listings = collectListings();
+    const listings = enabled ? collectListings() : new Set();
     const goodListings = new Set();
-
     listings.forEach((listing) => {
-      if (listingHasGoodChoice(listing)) {
-        goodListings.add(listing);
-      }
+      if (listingHasGoodChoice(listing)) goodListings.add(listing);
     });
 
-    listings.forEach((listing) => {
-      const shouldHide = enabled && !goodListings.has(listing);
-      if (shouldHide) {
-        hide(listing);
-      } else {
-        show(listing);
-      }
-    });
+    // bol does not show the label on every page. If no product here has it,
+    // hiding everything would only leave an empty page, so hide nothing.
+    const toHide = new Set();
+    if (goodListings.size > 0) {
+      listings.forEach((listing) => {
+        if (!goodListings.has(listing)) toHide.add(listing);
+      });
+    }
+    toHide.forEach(hide);
 
-    // Clean up any listings that are no longer hidden
     document.querySelectorAll(`[${GOEDE_KEUZE_HIDDEN_ATTR}="true"]`).forEach((listing) => {
-      if (!enabled || goodListings.has(listing)) {
-        show(listing);
-      }
+      if (!toHide.has(listing)) show(listing);
     });
   };
 
   const { schedule: scheduleScan, clear: clearScan } = createDebouncedScanner(scan, TIMING.FILTER_SCAN_DEBOUNCE_SLOW);
 
-  const observer = new MutationObserver(() => {
-    scheduleScan();
-  });
-
   const observe = () => {
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true
-    });
+    if (!unwatch) unwatch = watchDom(scheduleScan);
     scheduleScan();
   };
 
@@ -82,14 +73,11 @@ export function createGoedeKeuzeFilter() {
   };
 
   const destroy = () => {
-    observer.disconnect();
+    if (unwatch) unwatch();
+    unwatch = null;
     clearScan();
     document.querySelectorAll(`[${GOEDE_KEUZE_HIDDEN_ATTR}="true"]`).forEach(show);
   };
 
-  return {
-    observe,
-    setEnabled,
-    destroy
-  };
+  return { observe, setEnabled, destroy };
 }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GlazenBol",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Filter junk and dropshipper listings on bol.com with a collapsible control panel.",
   "browser_action": {
     "default_title": "GlazenBol",
@@ -61,7 +61,7 @@
     }
   ],
   "web_accessible_resources": [
-    "src/content/main.js",
+    "src/content/*.js",
     "src/content/filters/*",
     "src/content/ui/*",
     "src/content/state/*",

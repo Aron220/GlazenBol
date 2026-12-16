@@ -1,6 +1,7 @@
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
 import { isBolHomepage } from "../utils/pageDetection.js";
+import { watchDom } from "../utils/domWatcher.js";
 
 const LEGACY_ACTIONS_CLASS = "bf-inverse-facet-actions";
 const LEGACY_BUTTON_CLASS = "bf-inverse-facet-btn";
@@ -477,7 +478,7 @@ export function createInverseFacetFilter() {
   let busy = false;
   let activeFacetKey = "";
   let excludedIds = new Set();
-  let observing = false;
+  let unwatch = null;
 
   const clearLegacyRowActions = () => {
     document.querySelectorAll(`.${LEGACY_ACTIONS_CLASS}`).forEach((node) => node.remove());
@@ -574,7 +575,7 @@ export function createInverseFacetFilter() {
         event.stopPropagation();
         const nextExcludedIds = Array.from(excludedIds);
         resetActiveMode();
-        scanWithObserverPaused();
+        rescan();
         void navigateToInverseFacet({ context, nextExcludedIds });
       });
       row.appendChild(confirmButton);
@@ -587,7 +588,7 @@ export function createInverseFacetFilter() {
         event.preventDefault();
         event.stopPropagation();
         resetActiveMode();
-        scanWithObserverPaused();
+        rescan();
       });
       row.appendChild(cancelButton);
 
@@ -609,7 +610,7 @@ export function createInverseFacetFilter() {
         event.preventDefault();
         event.stopPropagation();
         setActiveFacet(key);
-        scanWithObserverPaused();
+        rescan();
       });
       row.appendChild(toggle);
     }
@@ -697,47 +698,26 @@ export function createInverseFacetFilter() {
       excludedIds.add(itemId);
     }
 
-    scanWithObserverPaused();
+    rescan();
   };
 
-  function scanWithObserverPaused() {
-    stopObserving();
-    try {
-      scan();
-    } finally {
-      startObserving();
-    }
+  // Our own rows and buttons are ignored by watchDom, so we can scan right away.
+  function rescan() {
+    scan();
   }
 
-  const { schedule: scheduleScan, clear: clearScan } = createDebouncedScanner(scanWithObserverPaused, TIMING.FILTER_SCAN_DEBOUNCE);
-  const observer = new MutationObserver(() => {
-    scheduleScan();
-  });
-
-  function startObserving() {
-    if (observing) return;
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-    observing = true;
-  }
-
-  function stopObserving() {
-    if (!observing) return;
-    observer.disconnect();
-    observing = false;
-  }
+  const { schedule: scheduleScan, clear: clearScan } = createDebouncedScanner(scan, TIMING.FILTER_SCAN_DEBOUNCE);
 
   const observe = () => {
     document.addEventListener("click", handleInverseInteraction, true);
-    startObserving();
+    if (!unwatch) unwatch = watchDom(scheduleScan);
     scheduleScan();
   };
 
   const destroy = () => {
     document.removeEventListener("click", handleInverseInteraction, true);
-    stopObserving();
+    if (unwatch) unwatch();
+    unwatch = null;
     clearScan();
     resetActiveMode();
     clearModeRows();

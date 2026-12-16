@@ -229,12 +229,17 @@ async function init() {
 
   const welcomeOverlay = createWelcomeOverlay();
   const currentVersion = getExtensionVersion();
-  const updateHighlights = [
-    "Klik op Behalve-modus boven een filtergroep.",
-    "Selecteer de opties die je wilt uitsluiten.",
-    "Bevestig en GlazenBol zet de omgekeerde filter voor je klaar."
-  ];
-  const updateOverlay = createUpdateOverlay({ version: currentVersion, highlights: updateHighlights });
+  const updateOverlay = createUpdateOverlay({
+    version: currentVersion,
+    intro: "Bol.com is veranderd, GlazenBol is bijgewerkt.",
+    highlights: [
+      "Gesponsorde carrousels tussen de zoekresultaten worden weer verborgen.",
+      "De Blokkeer-knop bij verkopers staat er nu één keer, met de juiste naam.",
+      "GlazenBol werkt veel zuiniger en maakt bol.com niet meer trager.",
+      "Een geblokkeerde verkoper of merk verbergt nooit meer de productpagina zelf."
+    ],
+    note: "Toont bol op een pagina geen Goede Keuze-labels? Dan laat dat filter alles staan."
+  });
 
   const persistedToggles = (await loadStorageValue(TOGGLE_STATE_KEY)) || {};
   const persistedSortPreference = normalizeSortPreference((await loadStorageValue(SORT_PREFERENCE_KEY)) || "");
@@ -329,7 +334,7 @@ async function init() {
 
   Object.values(filters).forEach((filter) => filter.observe());
   emptyPageMonitor.observe();
-  emptyPageMonitor.scheduleCheck({ delayMs: 500 }); // Using logic inside emptyPageMonitor which handles default, but here explicit is fine
+  emptyPageMonitor.scheduleCheck();
 
   store.subscribe((list) => {
     const activeState = {};
@@ -340,8 +345,6 @@ async function init() {
       }
       activeState[toggle.id] = toggle.enabled;
     });
-    // We can use persistKey here but persistToggleState has extra logic to transform list to object, 
-    // which I kept above? Yes.
     persistToggleState(list);
     emptyPageMonitor.scheduleCheck();
   });

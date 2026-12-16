@@ -1,83 +1,95 @@
-import { normalizeText, getCleanText } from "./textUtils.js";
+import { getCleanText } from "./textUtils.js";
 import { BLOCK_BUTTON_CLASS } from "./blockButtonStyles.js";
+import { findListingRoot } from "./listingDetection.js";
 
 const SELLER_LABEL_PATTERN = /^verkoop door\s*(.*)$/i;
-const SELLER_BOL_PATTERN = /\bbol(?:\.com)?\b/i;
+const SELLER_BOL_PATTERN = /^bol(?:\.com)?$/i;
+const RATING_SUFFIX_PATTERN = /\s*beoordeeld met\b.*$/i;
+const SKIP_SELECTOR = "#bol-filter-root, header, nav, [role='navigation']";
 
 /**
- * Checks if a seller name matches bol.com.
- * 
- * @param {string} text - The seller name to check
- * @returns {boolean} True if the seller is bol.com
+ * Checks if a seller name is bol itself.
+ * @param {string} text
+ * @returns {boolean}
  */
 export function isBolSeller(text) {
-    return SELLER_BOL_PATTERN.test((text || "").trim());
+  return SELLER_BOL_PATTERN.test(cleanSellerName(text));
 }
 
 /**
- * Extracts seller name from a label element's siblings or children.
- * 
- * @param {Element} labelEl - The label element containing "Verkoop door"
- * @param {Function} getTextFn - Optional function to extract text from elements
- * @returns {string} The seller name, or empty string if not found
+ * Turns raw label text into a clean seller name.
+ * bol renders the name twice (screen-reader text + visible text) and on product
+ * pages adds the rating, so "Verkoop door Shop beoordeeld met een 8,8 uit 10Shop"
+ * becomes "Shop".
+ * @param {string} raw
+ * @returns {string}
  */
-export function getSellerFromLabel(labelEl, getTextFn = (el) => getCleanText(el, BLOCK_BUTTON_CLASS)) {
-    // Try next sibling first
-    let sibling = labelEl.nextElementSibling;
-    const siblingText = sibling ? getTextFn(sibling).trim() : "";
-    if (siblingText) return siblingText;
+export function cleanSellerName(raw) {
+  let text = (raw || "").replace(/\s+/g, " ").trim();
+  text = text.replace(/^verkoop door\s*/i, "");
+  text = text.replace(RATING_SUFFIX_PATTERN, "").trim();
+  if (text.length % 2 === 0) {
+    const half = text.length / 2;
+    if (text.slice(0, half) === text.slice(half)) text = text.slice(0, half);
+  }
+  return text.trim();
+}
 
-    // Try subsequent siblings in parent
-    const parent = labelEl.parentElement;
-    if (!parent) return "";
-
-    const children = Array.from(parent.children);
-    const labelIndex = children.indexOf(labelEl);
-
-    for (let i = labelIndex + 1; i < children.length; i += 1) {
-        const text = getTextFn(children[i]).trim();
-        if (text) return text;
-    }
-
-    return "";
+function getSellerFromSiblings(labelEl) {
+  const parent = labelEl.parentElement;
+  if (!parent) return "";
+  const children = Array.from(parent.children);
+  for (let i = children.indexOf(labelEl) + 1; i < children.length; i += 1) {
+    const text = getCleanText(children[i], BLOCK_BUTTON_CLASS).trim();
+    if (text) return text;
+  }
+  return "";
 }
 
 /**
- * Finds seller name from an element that might contain "Verkoop door" text.
- * 
- * @param {Element} el - The element to search
- * @param {Function} getTextFn - Optional function to extract text from elements
- * @returns {string} The seller name, or empty string if not found
+ * Finds the seller of every product on the page.
+ *
+ * Returns one entry per listing. When bol shows the seller in more than one
+ * way, the most reliable source wins: aria-label, then "Verkoop door <naam>"
+ * text, then the bare "Verkoop door" label with the name next to it.
+ *
+ * @returns {Map<Element, { name: string, anchor: Element }>} listing → seller
  */
-export function findSellerFromElement(el, getTextFn = (el) => getCleanText(el, BLOCK_BUTTON_CLASS)) {
-    // Check aria-label first
-    const ariaLabel = (el.getAttribute && el.getAttribute("aria-label")) || "";
-    if (ariaLabel) {
-        const match = ariaLabel.match(SELLER_LABEL_PATTERN);
-        if (match) {
-            const remainder = (match[1] || "").trim();
-            if (remainder) return remainder;
-        }
-    }
+export function collectSellerEntries() {
+  const byListing = new Map();
 
-    // Check text content
-    const text = getTextFn(el).trim();
-    if (!text) return "";
+  const consider = (el, rawName, score) => {
+    const name = cleanSellerName(rawName);
+    if (!name) return;
+    const listing = findListingRoot(el);
+    if (!listing) return;
+    const previous = byListing.get(listing);
+    if (previous && previous.score >= score) return;
+    // Put the button after bol's own seller button, never inside it.
+    const anchor = el.closest("button") || el;
+    byListing.set(listing, { name, anchor, score });
+  };
 
+  document.querySelectorAll("[aria-label]").forEach((el) => {
+    if (el.closest(SKIP_SELECTOR)) return;
+    const match = (el.getAttribute("aria-label") || "").trim().match(SELLER_LABEL_PATTERN);
+    if (match && match[1].trim()) consider(el, match[1], 3);
+  });
+
+  document.querySelectorAll("span, div, p, a").forEach((el) => {
+    if (el.children.length > 0) return;
+    const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!text || text.length > 150) return;
     const match = text.match(SELLER_LABEL_PATTERN);
-    if (!match) return "";
+    if (!match || el.closest(SKIP_SELECTOR)) return;
+    if (match[1].trim()) {
+      consider(el, match[1], 2);
+    } else {
+      consider(el, getSellerFromSiblings(el), 1);
+    }
+  });
 
-    const remainder = (match[1] || "").trim();
-    if (remainder) return remainder;
-
-    // Try to find seller in siblings
-    const seller = getSellerFromLabel(el, getTextFn);
-    if (seller) return seller;
-
-    return "";
+  return byListing;
 }
 
-/**
- * Export the pattern for use in other modules.
- */
 export { SELLER_LABEL_PATTERN };
