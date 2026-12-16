@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T00:00:00Z",
+  "title": "Design System: GlazenBol",
+  "extensions": {
+    "colorMeta": {
+      "market-green": { "role": "primary", "displayName": "Market Green", "canonical": "#1f6b47", "tonalRamp": ["#0b2a1c", "#124230", "#17583a", "#1f6b47", "#2f8a5f", "#5cc08f", "#9bdcb9", "#d3efe0"] },
+      "market-green-ink": { "role": "primary", "displayName": "Market Green Ink", "canonical": "#17583a", "tonalRamp": ["#0b2a1c", "#10402b", "#17583a", "#1f6b47", "#2f8a5f", "#5cc08f", "#7fd3a8", "#bfe8d4"] },
+      "green-field": { "role": "secondary", "displayName": "Green Field", "canonical": "#e8efe9", "tonalRamp": ["#1d2b24", "#3a4a41", "#6a7d72", "#9bada1", "#c4d2c8", "#d9e4dc", "#e8efe9", "#f4f8f5"] },
+      "ground": { "role": "neutral", "displayName": "Board White", "canonical": "#ffffff", "tonalRamp": ["#151b18", "#1d2521", "#27302c", "#6b746f", "#c9d0cc", "#e6ebe8", "#f4f7f5", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1d2420", "tonalRamp": ["#0f1713", "#1d2420", "#323c37", "#4a5550", "#6b746f", "#8e9993", "#b9c3be", "#e7ece9"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#e6ebe8", "tonalRamp": ["#27302c", "#3a4540", "#6b746f", "#a8b2ad", "#c9d0cc", "#e6ebe8", "#f4f7f5", "#fafcfb"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Panel header." },
+      "body": { "displayName": "Body", "purpose": "Row labels, base 13px." },
+      "total": { "displayName": "Total", "purpose": "Headline count in the green field, tabular." },
+      "count": { "displayName": "Count", "purpose": "Right-aligned per-row removed count in a 3ch cell." },
+      "label": { "displayName": "Label", "purpose": "Group and sub-view titles." },
+      "welcome-title": { "displayName": "Welcome Title", "purpose": "Welcome and update overlay heading." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 10px 30px rgba(20,34,27,0.16), 0 1px 3px rgba(20,34,27,0.08)", "purpose": "Panel, welcome card, toast. Dark: 0 12px 34px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.4)." },
+      { "name": "bubble", "value": "0 4px 14px rgba(20,34,27,0.22), 0 1px 3px rgba(20,34,27,0.12)", "purpose": "Collapsed bubble; hover 0 8px 22px rgba(20,34,27,0.26), 0 2px 4px rgba(20,34,27,0.12)." },
+      { "name": "tooltip", "value": "0 6px 16px rgba(0,0,0,0.18)", "purpose": "Ink tooltip." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Unfold, thumb slide, bubble pop, card rise, count tick." },
+      { "name": "unfold-open", "value": "clip-path 0.42s cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Panel opens as a circle growing from the bubble position." },
+      { "name": "unfold-close", "value": "clip-path 0.32s cubic-bezier(0.5, 0, 0.75, 0)", "purpose": "Panel collapses to a 24px circle." },
+      { "name": "count-tick", "value": "bf-tick 0.5s ease-out-expo (from opacity 0.2, translateY(-3px))", "purpose": "A count changed." },
+      { "name": "state-fast", "value": "0.15s ease", "purpose": "Row, icon button, text button, tooltip color and background changes." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Switch Row",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "Filter row: label, right-aligned removed count, switch in the shared trail slot.",
+      "html": "<label class=\"ds-row\"><span class=\"ds-label\">Gesponsord</span><span class=\"ds-count\">12</span><span class=\"ds-trail\"><span class=\"ds-switch\"></span></span></label>",
+      "css": ".ds-row{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 14px;border-top:1px solid var(--bf-rule,#e6ebe8);font:13px/1.4 system-ui,sans-serif;color:var(--bf-ink,#1d2420);cursor:pointer;transition:background-color .15s ease}.ds-row:hover{background:var(--bf-hover,#f4f7f5)}.ds-label{flex:1}.ds-count{flex:none;width:3ch;text-align:right;font-weight:650;color:var(--bf-green,#1f6b47);font-variant-numeric:tabular-nums}.ds-trail{flex:none;width:30px;display:flex;justify-content:flex-end}.ds-switch{position:relative;width:30px;height:18px;border-radius:9px;background:var(--bf-green,#1f6b47)}.ds-switch::after{content:\"\";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX(12px)}"
+    },
+    {
+      "name": "Total",
+      "kind": "custom",
+      "refersTo": "total",
+      "description": "The board's headline: pale green field with the summed count.",
+      "html": "<div class=\"ds-total\"><span class=\"ds-total-n\">34</span><span>producten weggehaald op deze pagina</span></div>",
+      "css": ".ds-total{display:flex;align-items:baseline;gap:8px;margin:0 12px;padding:10px 12px;border-radius:9px;background:var(--bf-green-field,#e8efe9);color:var(--bf-ink-2,#4a5550);font:13px/1.4 system-ui,sans-serif}.ds-total-n{min-width:2ch;font-size:22px;font-weight:700;line-height:1;color:var(--bf-green,#1f6b47);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Bubble",
+      "kind": "custom",
+      "refersTo": "bubble",
+      "description": "Collapsed 48px disc with logo placeholder and green count chip.",
+      "html": "<button class=\"ds-bubble\" aria-label=\"GlazenBol openen\"><span class=\"ds-bubble-logo\"></span><span class=\"ds-chip\">34</span></button>",
+      "css": ".ds-bubble{position:relative;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--bf-ground,#fff);box-shadow:0 4px 14px rgba(20,34,27,.22),0 1px 3px rgba(20,34,27,.12);cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .2s ease}.ds-bubble:hover{transform:scale(1.1);box-shadow:0 8px 22px rgba(20,34,27,.26),0 2px 4px rgba(20,34,27,.12)}.ds-bubble:focus-visible{outline:2px solid var(--bf-focus,#2f8a5f);outline-offset:2px}.ds-bubble-logo{width:38px;height:38px;border-radius:50%;background:var(--bf-green-field,#e8efe9)}.ds-chip{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bf-green,#1f6b47);color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--bf-ground,#fff)}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Single green action, used in the welcome overlay.",
+      "html": "<button class=\"ds-btn-primary\">Begrepen</button>",
+      "css": ".ds-btn-primary{padding:8px 16px;border:0;border-radius:8px;background:var(--bf-green,#1f6b47);color:#fff;font:650 13px/1.4 system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease}.ds-btn-primary:hover{background:var(--bf-green-ink,#17583a)}.ds-btn-primary:focus-visible{outline:2px solid var(--bf-focus,#2f8a5f);outline-offset:2px}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "text-button",
+      "description": "Quiet green text action in manage lists (for example Verwijder).",
+      "html": "<button class=\"ds-text-btn\">Deblokkeer</button>",
+      "css": ".ds-text-btn{padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--bf-green-ink,#17583a);font:600 12px/1.4 system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease}.ds-text-btn:hover{background:var(--bf-green-field,#e8efe9)}.ds-text-btn:focus-visible{outline:2px solid var(--bf-focus,#2f8a5f);outline-offset:2px}"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "row",
+      "description": "Default sort selector, hairline bordered with inline SVG chevron.",
+      "html": "<select class=\"ds-select\"><option>Relevantie</option><option>Prijs laag-hoog</option></select>",
+      "css": ".ds-select{max-width:138px;padding:5px 26px 5px 9px;border:1px solid var(--bf-rule,#e6ebe8);border-radius:7px;background:var(--bf-ground,#fff) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b746f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat right 7px center/14px;color:var(--bf-ink,#1d2420);font:13px/1.4 system-ui,sans-serif;appearance:none;cursor:pointer}.ds-select:hover{border-color:var(--bf-switch-off,#c9d0cc)}.ds-select:focus-visible{outline:2px solid var(--bf-focus,#2f8a5f);outline-offset:2px}"
+    },
+    {
+      "name": "Block Pill",
+      "kind": "chip",
+      "refersTo": "block-pill",
+      "description": "On-page control injected beside a seller or brand on bol's cards.",
+      "html": "<button class=\"ds-pill\">Blokkeer</button>",
+      "css": ".ds-pill{padding:1px 8px;border-radius:999px;border:1px solid #c9d6ce;background:#fff;color:#1f6b47;font:600 11px/1.5 system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.ds-pill:hover{background:#e8efe9;border-color:#1f6b47}.ds-pill:focus-visible{outline:2px solid #2f8a5f;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Marktbord",
+    "overview": "The panel is a market price board. Every filter row carries, right-aligned like a price, how many products it removed on this page, and the rows sum to the total at the top. The board is white, set in ink, divided by hairline rules instead of cards, and uses one deep market green for exactly one meaning: GlazenBol is active, or GlazenBol removed this. The panel sits quietly in a shadow root at the bottom right of bol.com and must feel at home without borrowing bol's identity.\n\nDensity is compact and ledger-like: 40px rows, 13px system sans, tabular numerals in fixed-width cells so a changing count never moves a row. The signature is the count column, rolled up into the pale green total and into the chip on the collapsed bubble. Counts tick when they change.",
+    "keyCharacteristics": [
+      "White board, ink text, hairline rules; no cards inside the panel.",
+      "One green (#1f6b47) reserved for \"active / removed by GlazenBol\"; pale green field for the total.",
+      "Right-aligned count column in a fixed 3ch cell, ending in a shared 30px trail slot (switch or chevron).",
+      "Collapsed state is a 48px round disc; the panel unfolds from it with a clip-path circle.",
+      "Dark theme keeps every role, swapping to a #151b18 ground and a lighter green."
+    ],
+    "rules": [
+      { "name": "The One Green Rule", "body": "Green means GlazenBol is on or has removed something. It never decorates, never marks a neutral control, never appears as an accent for its own sake.", "section": "colors" },
+      { "name": "The Same Roles Rule", "body": "Dark theme re-maps values, not roles: every token above has a dark twin used for the same job.", "section": "colors" },
+      { "name": "The Fixed Cell Rule", "body": "Any number that can change lives in a fixed-width tabular cell (3ch for row counts), so ticking never shifts layout.", "section": "typography" },
+      { "name": "The Hairline Not Card Rule", "body": "Inside the panel, group with 1px rules, never nested boxes or per-row shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do put every per-filter count in the right-aligned 3ch tabular cell and let the rows sum to the total.",
+      "Do use Market Green (#1f6b47; #5cc08f in dark) only for active, on, or removed-by-GlazenBol.",
+      "Do separate content with 1px Hairline rules and the Green Field, not cards.",
+      "Do give every state change a short eased transition (0.15 to 0.2s) and honor prefers-reduced-motion by removing transitions and the tick.",
+      "Do keep a dark twin for every new color role."
+    ],
+    "donts": [
+      "Don't add a second accent hue; warnings and destructive actions are not yet part of the system.",
+      "Don't put shadows on rows or nested cards inside the panel; shadows belong to floating surfaces.",
+      "Don't let a changing number sit in an auto-width cell.",
+      "Don't mimic bol's blue or branding; the board must read as an independent add-on.",
+      "Don't treat the build's small drifts as house style: icon sizes mix 15, 16 and 18px, and `.bf-select` declares padding twice."
+    ]
+  }
+}

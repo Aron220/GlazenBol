@@ -2,7 +2,7 @@ import { BRAND_BLOCK_HIDDEN_ATTR } from "./visibility.js";
 import { findListingRoot } from "../utils/listingDetection.js";
 import { normalizeText, getCleanText } from "../utils/textUtils.js";
 import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
-import { ensureBlockButtonStyles, ensureBlockButton, removeStaleBlockButtons, BLOCK_BUTTON_CLASS } from "../utils/blockButtonStyles.js";
+import { ensureBlockButtonStyles, ensureBlockButton, removeStaleBlockButtons, markListing, BLOCK_BUTTON_CLASS } from "../utils/blockButtonStyles.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
 import { watchDom } from "../utils/domWatcher.js";
@@ -38,7 +38,10 @@ export function createBrandBlockFilter({ store }) {
 
         const isBlocked = blockedBrands.has(normalizeText(brandText));
         const button = ensureBlockButton({ anchor: brandLink, kind: "brand", name: brandText, isBlocked, onBlock: handleBlockBrand });
-        if (button) keptButtons.add(button);
+        if (button) {
+          keptButtons.add(button);
+          markListing(listing);
+        }
 
         if (isBlocked) {
           hiddenListings.add(listing);

@@ -23,140 +23,98 @@ function ensureInverseFacetStyles() {
     .${MODE_ROW_CLASS} {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 6px 0 10px;
+      gap: 6px 10px;
+      margin: 2px 0 8px;
       flex-wrap: wrap;
+      font: 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    .${MODE_TOGGLE_CLASS} {
-      padding: 4px 10px;
-      border: 1px solid #d5dcef;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #4b5563;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.4;
-      cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .${MODE_TOGGLE_CLASS}:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-      color: #334155;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-
-    .${MODE_TOGGLE_CLASS}[aria-pressed="true"] {
-      background: #fff1f2;
-      border-color: #fda4af;
-      color: #be123c;
-      box-shadow: 0 1px 2px rgba(244, 63, 94, 0.12);
-    }
-
-    .${MODE_TOGGLE_CLASS}:focus-visible {
-      outline: 2px solid #93c5fd;
-      outline-offset: 2px;
-    }
-
-    .${MODE_TOGGLE_CLASS}[disabled] {
-      cursor: progress;
-      opacity: 0.7;
-    }
-
-    .${MODE_CONFIRM_CLASS},
+    .${MODE_TOGGLE_CLASS},
     .${MODE_CANCEL_CLASS} {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.4;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: #1f6b47;
+      font: inherit;
+      text-decoration: underline;
+      text-decoration-color: #b9cfc1;
+      text-underline-offset: 3px;
       cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .${MODE_TOGGLE_CLASS}:hover,
+    .${MODE_CANCEL_CLASS}:hover {
+      color: #17583a;
+      text-decoration-color: currentColor;
+    }
+
+    .${MODE_TOGGLE_CLASS}:focus-visible,
+    .${MODE_CONFIRM_CLASS}:focus-visible,
+    .${MODE_CANCEL_CLASS}:focus-visible {
+      outline: 2px solid #2f8a5f;
+      outline-offset: 2px;
+      border-radius: 4px;
     }
 
     .${MODE_CONFIRM_CLASS} {
-      border: 1px solid #fda4af;
-      background: #fff1f2;
-      color: #be123c;
+      padding: 3px 11px;
+      border: 0;
+      border-radius: 999px;
+      background: #1f6b47;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
     }
 
     .${MODE_CONFIRM_CLASS}:hover {
-      background: #ffe4e6;
-      border-color: #fb7185;
+      background: #17583a;
     }
 
-    .${MODE_CANCEL_CLASS} {
-      border: 0;
-      background: transparent;
-      color: #64748b;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .${MODE_CANCEL_CLASS}:hover {
-      background: transparent;
-      color: #334155;
+    .${MODE_CONFIRM_CLASS}[disabled] {
+      background: #c9d0cc;
+      color: #4a5550;
+      cursor: default;
     }
 
     .${MODE_HINT_CLASS} {
-      color: #64748b;
-      font-size: 12px;
-      line-height: 1.4;
+      flex-basis: 100%;
+      color: #6b746f;
     }
 
+    /* An excluded option: struck through on a pale market-green field. */
     .${MODE_SELECTED_ROW_CLASS} {
-      border-radius: 10px;
-      background: rgba(244, 63, 94, 0.08);
-      box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.22);
-      padding: 3px 8px 3px 2px;
+      border-radius: 6px;
+      background: #e8efe9;
+      text-decoration: line-through;
+      text-decoration-color: #1f6b47;
     }
 
-    html.bf-dark-mode .${MODE_TOGGLE_CLASS} {
-      background: #152235;
-      border-color: #2d4568;
-      color: #dbeafe;
+    html.bf-dark-mode .${MODE_TOGGLE_CLASS},
+    html.bf-dark-mode .${MODE_CANCEL_CLASS} {
+      color: #7fd3a8;
+      text-decoration-color: #3a4540;
     }
 
-    html.bf-dark-mode .${MODE_TOGGLE_CLASS}:hover {
-      background: #1a304c;
-      border-color: #40608d;
-      color: #eff6ff;
-    }
-
-    html.bf-dark-mode .${MODE_TOGGLE_CLASS}[aria-pressed="true"] {
-      background: #4c1d2b;
-      border-color: #9f1239;
-      color: #fecdd3;
+    html.bf-dark-mode .${MODE_TOGGLE_CLASS}:hover,
+    html.bf-dark-mode .${MODE_CANCEL_CLASS}:hover {
+      color: #7fd3a8;
     }
 
     html.bf-dark-mode .${MODE_CONFIRM_CLASS} {
-      background: #4c1d2b;
-      border-color: #9f1239;
-      color: #fecdd3;
-    }
-
-    html.bf-dark-mode .${MODE_CONFIRM_CLASS}:hover {
-      background: #5b2234;
-      border-color: #e11d48;
-    }
-
-    html.bf-dark-mode .${MODE_CANCEL_CLASS} {
-      color: #dbeafe;
-    }
-
-    html.bf-dark-mode .${MODE_CANCEL_CLASS}:hover {
-      color: #eff6ff;
+      background: #5cc08f;
+      color: #0f1713;
     }
 
     html.bf-dark-mode .${MODE_HINT_CLASS} {
-      color: #94a3b8;
+      color: #8e9993;
     }
 
     html.bf-dark-mode .${MODE_SELECTED_ROW_CLASS} {
-      background: rgba(225, 29, 72, 0.16);
-      box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.35);
+      background: #1d2b24;
+      text-decoration-color: #7fd3a8;
     }
   `;
 
@@ -596,14 +554,14 @@ export function createInverseFacetFilter() {
       hint.className = MODE_HINT_CLASS;
       hint.textContent = excludedIds.size > 0
         ? `${excludedIds.size} optie${excludedIds.size === 1 ? "" : "s"} wordt${excludedIds.size === 1 ? "" : "en"} uitgesloten. Kies meer, of bevestig.`
-        : "Kies opties die je wilt uitsluiten, en bevestig daarna.";
+        : "Klik de opties aan die je wilt uitsluiten.";
       row.appendChild(hint);
     } else {
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = MODE_TOGGLE_CLASS;
-      toggle.textContent = "Behalve-modus";
-      toggle.title = "Zet inverse modus aan. Klik daarna opties die je wilt uitsluiten.";
+      toggle.textContent = "Alles behalve…";
+      toggle.title = "GlazenBol: kies welke opties je juist níét wilt zien, dan selecteren we alle andere.";
       toggle.setAttribute("aria-label", toggle.title);
       toggle.setAttribute("aria-pressed", "false");
       toggle.addEventListener("click", (event) => {

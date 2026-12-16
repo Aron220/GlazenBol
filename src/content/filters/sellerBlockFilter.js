@@ -2,7 +2,7 @@ import { SELLER_BLOCK_HIDDEN_ATTR } from "./visibility.js";
 import { normalizeText } from "../utils/textUtils.js";
 import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
 import { collectSellerEntries, isBolSeller } from "../utils/sellerDetection.js";
-import { ensureBlockButtonStyles, ensureBlockButton, removeStaleBlockButtons } from "../utils/blockButtonStyles.js";
+import { ensureBlockButtonStyles, ensureBlockButton, removeStaleBlockButtons, markListing } from "../utils/blockButtonStyles.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
 import { watchDom } from "../utils/domWatcher.js";
@@ -27,7 +27,10 @@ export function createSellerBlockFilter({ store }) {
         if (isBolSeller(name)) return;
         const isBlocked = blockedSellers.has(normalizeText(name));
         const button = ensureBlockButton({ anchor, kind: "seller", name, isBlocked, onBlock: handleBlockSeller });
-        if (button) keptButtons.add(button);
+        if (button) {
+          keptButtons.add(button);
+          markListing(listing);
+        }
         if (isBlocked) {
           hiddenListings.add(listing);
           hide(listing);

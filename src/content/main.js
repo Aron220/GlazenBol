@@ -30,6 +30,7 @@ import { createSellerBlockFilter } from "./filters/sellerBlockFilter.js";
 import { createBrandBlockFilter } from "./filters/brandBlockFilter.js";
 import { createInverseFacetFilter } from "./filters/inverseFacetFilter.js";
 import { createEmptyPageMonitor } from "./emptyPageMonitor.js";
+import { watchHiddenStats } from "./utils/hiddenStats.js";
 
 const ROOT_ID = "bol-filter-root";
 const GLOBAL_INIT_KEY = "__glazenbolContentInit";
@@ -231,8 +232,10 @@ async function init() {
   const currentVersion = getExtensionVersion();
   const updateOverlay = createUpdateOverlay({
     version: currentVersion,
-    intro: "Bol.com is veranderd, GlazenBol is bijgewerkt.",
+    intro: "Een nieuw, rustiger paneel, en GlazenBol is bijgewerkt voor het huidige bol.com.",
     highlights: [
+      "Het paneel laat nu per filter zien hoeveel producten het op deze pagina heeft weggehaald.",
+      "De Blokkeer-knoppen verschijnen pas als je met je muis over een product gaat.",
       "Gesponsorde carrousels tussen de zoekresultaten worden weer verborgen.",
       "De Blokkeer-knop bij verkopers staat er nu één keer, met de juiste naam.",
       "GlazenBol werkt veel zuiniger en maakt bol.com niet meer trager.",
@@ -278,6 +281,9 @@ async function init() {
 
   const emptyPageMonitor = createEmptyPageMonitor({ root: shadow });
 
+  const setTheme = (dark) => host.setAttribute("data-theme", dark ? "dark" : "light");
+  setTheme(persistedDarkMode);
+
   const setCollapsed = (isCollapsed, { persist = true } = {}) => {
     const collapsed = Boolean(isCollapsed);
     currentCollapsed = collapsed;
@@ -305,8 +311,7 @@ async function init() {
     onHelp: () => welcomeOverlay.show(),
     darkModeEnabled: persistedDarkMode,
     onDarkModeChange: (enabled) => {
-      panel.setDarkMode(enabled);
-      floatingButton.setDarkMode(enabled);
+      setTheme(enabled);
       persistKey(DARK_MODE_KEY, enabled);
     },
     currentView: persistedPanelView,
@@ -317,15 +322,19 @@ async function init() {
 
   const floatingButton = createFloatingButton({
     label: EXTENSION_NAME,
-    darkModeEnabled: persistedDarkMode,
     onExpand: () => setCollapsed(false)
+  });
+
+  watchHiddenStats((stats) => {
+    panel.setStats(stats);
+    floatingButton.setCount(stats.total);
   });
 
   setCollapsed(persistedPanelCollapsed, { persist: false });
   shadow.append(
     panel.element,
-    panel.tooltipElement,
     floatingButton.element,
+    panel.tooltipElement,
     welcomeOverlay.element,
     updateOverlay.element
   );

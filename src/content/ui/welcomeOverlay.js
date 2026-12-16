@@ -1,7 +1,7 @@
 import { createElement } from "../utils/dom.js";
 import { EXTENSION_NAME } from "../../shared/constants.js";
 
-const createInfoOverlay = ({ eyebrowText, titleText, introText, steps, noteText, hintText, buttonText }) => {
+const createInfoOverlay = ({ titleText, introText, steps, noteText, hintText, buttonText }) => {
   const overlay = createElement("div", {
     className: "bf-welcome",
     attrs: { role: "dialog", "aria-modal": "true", "aria-hidden": "true" }
@@ -14,17 +14,16 @@ const createInfoOverlay = ({ eyebrowText, titleText, introText, steps, noteText,
   const logo = createElement("img", {
     className: "bf-welcome__logo",
     attrs: {
-      src: chrome.runtime.getURL("images/glazenbol.png"),
-      alt: "GlazenBol"
+      src: chrome.runtime.getURL("images/icon-128.png"),
+      alt: ""
     }
   });
-  const eyebrow = createElement("span", { className: "bf-welcome__eyebrow", text: eyebrowText });
   const title = createElement("h2", { className: "bf-welcome__title", text: titleText });
   const intro = createElement("p", {
     className: "bf-welcome__intro",
     text: introText
   });
-  header.append(logo, eyebrow, title, intro);
+  header.append(logo, title, intro);
 
   let stepsElement = null;
   if (Array.isArray(steps) && steps.length > 0) {
@@ -124,16 +123,15 @@ const createInfoOverlay = ({ eyebrowText, titleText, introText, steps, noteText,
 
 export function createWelcomeOverlay() {
   return createInfoOverlay({
-    eyebrowText: `Welkom bij ${EXTENSION_NAME}`,
-    titleText: "Fijn dat je er bent!",
-    introText: "Met deze extensie houd je bol.com overzichtelijk en gefocust.",
+    titleText: `Welkom bij ${EXTENSION_NAME}`,
+    introText: "GlazenBol haalt gesponsorde producten, reclameblokken en merkloze rommel uit je zoekresultaten.",
     steps: [
-      "Open het paneel rechtsonder (GlazenBol-knop) als je het niet ziet.",
-      "Kies een standaard sortering zodat elke pagina direct goed staat.",
-      "Schakel filters in of uit om resultaten te schonen.",
-      "Klik op het pijltje om het paneel te minimaliseren."
+      "Rechtsonder staat het GlazenBol-paneel. Het getal laat zien hoeveel producten op deze pagina zijn weggehaald.",
+      "Zet filters aan of uit met de schakelaars.",
+      "Ga met je muis over een product en klik op 'Blokkeer' om een verkoper of merk voortaan te verbergen.",
+      "Klik op het pijltje om het paneel in te klappen tot een bolletje."
     ],
-    hintText: "Later nog eens lezen? Gebruik de ?-knop in het paneel.",
+    hintText: "Deze uitleg staat ook onder Instellingen.",
     buttonText: "Aan de slag"
   });
 }
@@ -141,7 +139,6 @@ export function createWelcomeOverlay() {
 export function createUpdateOverlay({ version, intro, highlights, note }) {
   const titleSuffix = version ? ` (${version})` : "";
   return createInfoOverlay({
-    eyebrowText: "Nieuwe update",
     titleText: `Wat is er nieuw?${titleSuffix}`,
     introText: intro,
     steps: highlights,

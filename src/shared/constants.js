@@ -23,25 +23,25 @@ export const SORT_OPTIONS = [
 export const DEFAULT_TOGGLES = [
   {
     id: "filter-merkloos",
-    label: "Merkloze producten wegfilteren",
+    label: "Merkloos",
     tooltip: "Verbergt producten waarvan het merk als 'Merkloos' of 'Sans Marque' staat vermeld.",
     enabled: true
   },
   {
     id: "filter-gesponsord",
-    label: "Gesponsorde producten wegfilteren",
+    label: "Gesponsorde producten",
     tooltip: "Verbergt gesponsorde producten in de lijst.",
     enabled: true
   },
   {
     id: "filter-general-ads",
-    label: "Advertentieblokken wegfilteren",
+    label: "Advertentieblokken",
     tooltip: "Verbergt gesponsorde advertentieblokken tussen de productresultaten.",
     enabled: true
   },
   {
     id: "filter-goede-keuze",
-    label: "Goede/Duurzame keuze volgens Bol",
+    label: "Alleen Goede Keuze",
     badgeSvg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" focusable="false" aria-hidden="true">' +
       '<g clip-path="url(#clip0_289_726)">' +
@@ -65,7 +65,7 @@ export const DEFAULT_TOGGLES = [
   },
   {
     id: "filter-verkoop-door-bol",
-    label: "Verkoop door Bol",
+    label: "Alleen verkoop door bol",
     tooltip: "Verbergt producten die niet door bol.com worden verkocht.",
     enabled: false
   }
