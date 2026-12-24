@@ -8,6 +8,7 @@ import { createDebouncedScanner } from "../utils/scheduling.js";
 import { watchDom } from "../utils/domWatcher.js";
 import { isBolHomepage } from "../utils/pageDetection.js";
 import { BRAND_LINK_SELECTOR } from "../utils/selectors.js";
+import { collectDataListings } from "../utils/productData.js";
 
 // Brand links in the menu, header and filters are not product listings.
 const SKIP_SELECTOR = "#bol-filter-root, header, nav, [role='navigation'], [role='dialog']";
@@ -47,6 +48,16 @@ export function createBrandBlockFilter({ store }) {
           hiddenListings.add(listing);
           hide(listing);
         }
+      });
+    }
+
+    // Listings bol shows without a brand link: the brand is still in its data.
+    if (!isBolHomepage() && blockedBrands.size > 0) {
+      collectDataListings().forEach((product, listing) => {
+        if (hiddenListings.has(listing) || !product.brand) return;
+        if (!blockedBrands.has(normalizeText(product.brand))) return;
+        hiddenListings.add(listing);
+        hide(listing);
       });
     }
 

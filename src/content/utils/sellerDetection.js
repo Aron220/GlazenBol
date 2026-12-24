@@ -1,6 +1,7 @@
 import { getCleanText } from "./textUtils.js";
 import { BLOCK_BUTTON_CLASS } from "./blockButtonStyles.js";
 import { findListingRoot } from "./listingDetection.js";
+import { getListingProduct, collectDataListings } from "./productData.js";
 
 const SELLER_LABEL_PATTERN = /^verkoop door\s*(.*)$/i;
 const SELLER_BOL_PATTERN = /^bol(?:\.com)?$/i;
@@ -49,11 +50,16 @@ function getSellerFromSiblings(labelEl) {
 /**
  * Finds the seller of every product on the page.
  *
- * Returns one entry per listing. When bol shows the seller in more than one
- * way, the most reliable source wins: aria-label, then "Verkoop door <naam>"
- * text, then the bare "Verkoop door" label with the name next to it.
+ * Returns one entry per listing. The name comes from bol's own product data
+ * when it is available (search and category pages, see productData.js);
+ * otherwise from the page text, where the most reliable form wins:
+ * aria-label, then "Verkoop door <naam>" text, then the bare "Verkoop door"
+ * label with the name next to it.
  *
- * @returns {Map<Element, { name: string, anchor: Element }>} listing → seller
+ * `anchor` is where a block button goes. It is null for a listing whose
+ * seller is only known from the data because bol shows no seller text on it.
+ *
+ * @returns {Map<Element, { name: string, anchor: Element|null, isBol: boolean }>} listing → seller
  */
 export function collectSellerEntries() {
   const byListing = new Map();
@@ -67,7 +73,12 @@ export function collectSellerEntries() {
     if (previous && previous.score >= score) return;
     // Put the button after bol's own seller button, never inside it.
     const anchor = el.closest("button") || el;
-    byListing.set(listing, { name, anchor, score });
+    const product = getListingProduct(listing);
+    if (product && product.seller) {
+      byListing.set(listing, { name: product.seller, anchor, score, isBol: product.isBol });
+    } else {
+      byListing.set(listing, { name, anchor, score, isBol: isBolSeller(name) });
+    }
   };
 
   document.querySelectorAll("[aria-label]").forEach((el) => {
@@ -87,6 +98,11 @@ export function collectSellerEntries() {
     } else {
       consider(el, getSellerFromSiblings(el), 1);
     }
+  });
+
+  collectDataListings().forEach((product, listing) => {
+    if (byListing.has(listing) || !product.seller) return;
+    byListing.set(listing, { name: product.seller, anchor: null, score: 0, isBol: product.isBol });
   });
 
   return byListing;

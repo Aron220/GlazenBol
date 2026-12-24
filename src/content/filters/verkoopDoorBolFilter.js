@@ -1,6 +1,6 @@
 import { VERKOOP_DOOR_BOL_HIDDEN_ATTR } from "./visibility.js";
 import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
-import { collectSellerEntries, isBolSeller } from "../utils/sellerDetection.js";
+import { collectSellerEntries } from "../utils/sellerDetection.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
 import { watchDom } from "../utils/domWatcher.js";
@@ -14,8 +14,8 @@ export function createVerkoopDoorBolFilter() {
     const hiddenListings = new Set();
 
     if (enabled) {
-      collectSellerEntries().forEach(({ name }, listing) => {
-        if (isBolSeller(name)) return;
+      collectSellerEntries().forEach(({ isBol }, listing) => {
+        if (isBol) return;
         hiddenListings.add(listing);
         hide(listing);
       });

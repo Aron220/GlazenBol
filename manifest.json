@@ -17,7 +17,11 @@
     "128": "images/icon-128.png"
   },
   "background": {
-    "service_worker": "src/background/index.js"
+    "service_worker": "src/background/index.js",
+    "scripts": [
+      "src/background/index.js"
+    ],
+    "preferred_environment": ["service_worker", "document"]
   },
   "permissions": [
     "storage"
@@ -44,19 +48,27 @@
         "src/content/loader.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://www.bol.com/*"
+      ],
+      "js": [
+        "src/page/productData.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
     }
   ],
   "web_accessible_resources": [
     {
       "resources": [
-        "src/content/main.js",
         "src/content/*.js",
         "src/content/ui/*",
         "src/content/state/*",
         "src/content/filters/*",
         "src/content/utils/*",
         "src/content/styles/*",
-        "src/content/styles/dark-mode.css",
         "src/shared/*",
         "images/*"
       ],
@@ -64,5 +76,19 @@
         "*://www.bol.com/*"
       ]
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "glazenbol@glazenbol.dev",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
 }

@@ -5,6 +5,7 @@ import { createVisibilityHelpers } from "../utils/visibilityHelpers.js";
 import { TIMING } from "../utils/timing.js";
 import { createDebouncedScanner } from "../utils/scheduling.js";
 import { watchDom } from "../utils/domWatcher.js";
+import { getListingProduct } from "../utils/productData.js";
 
 import { BRAND_LINK_SELECTOR, PRODUCT_LINK_SELECTOR } from "../utils/selectors.js";
 
@@ -14,6 +15,10 @@ function isMerkloos(text) {
 }
 
 function getBrandText(listingEl) {
+  // bol's own product data says "Merkloos / Sans marque" exactly; the brand
+  // link is the fallback for pages without it (product pages).
+  const product = getListingProduct(listingEl);
+  if (product && product.brand) return product.brand;
   const brandLink = listingEl.querySelector(BRAND_LINK_SELECTOR);
   if (!brandLink) return "";
   return brandLink.textContent || "";

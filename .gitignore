@@ -2,7 +2,6 @@
 *.zip
 /node_modules
 TODO.txt
-manifest.json
 # Local design tooling
 .impeccable/
 PRODUCT.md

@@ -13,9 +13,8 @@ Browser extension for bol.com that injects a collapsible control panel to clean 
 
 ## Structure
 
-- `manifest.firefox.json` — Firefox MV2 manifest wired to bol.com.
-- `manifest.chrome.json` — Chrome MV3 manifest wired to bol.com.
-- `manifest.json` — copy of the Chrome manifest, so the folder loads unpacked in Chrome.
+- `manifest.json` — one MV3 manifest for both Chrome and Firefox.
+- `package.py` — builds the store zip.
 - `src/background/index.js` — background script placeholder.
 - `src/content/loader.js` — light content script that lazy-loads the real app.
 - `src/content/main.js` — bootstraps the injected UI inside a shadow root.
@@ -29,28 +28,19 @@ Browser extension for bol.com that injects a collapsible control panel to clean 
 ## Running
 
 Firefox
-1) In Firefox, open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.  
-2) Run `./scripts/build-firefox.sh` and select `dist/firefox/manifest.json`.  
-3) Visit bol.com and you should see the panel anchored at bottom-right. Collapse it to reveal the floating button.
+1) Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.
+2) Select `manifest.json` in this folder.
 
 Chrome
-1) Copy `manifest.chrome.json` to `manifest.json` or run `./scripts/build-chrome.sh`.  
-2) In Chrome, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.  
-3) Select this project folder (or `dist/chrome`). Visit bol.com and you should see the panel anchored at bottom-right.
+1) Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**.
+2) Select this folder.
 
 ## Builds
 
-Chrome
-1) Run `./scripts/build-chrome.sh` to generate `dist/chrome`.  
-2) Zip the contents of `dist/chrome` for Chrome Web Store upload.
-
-Firefox
-1) Run `./scripts/build-firefox.sh` to generate `dist/firefox`.  
-2) Zip the contents of `dist/firefox` for AMO upload.
+Run `python3 package.py`. It writes `glazenbol-<version>.zip` with `manifest.json` at the root. Upload that same zip to both the Chrome Web Store and AMO.
 
 ## Next steps
 
 - Extend filter coverage as bol.com layout changes.
 - Add release automation for the Chrome Web Store and AMO.
 
-Note: Firefox uses the MV2 manifest (`manifest.firefox.json`), Chrome the MV3 one (`manifest.chrome.json`). Keep the version numbers in all three manifests in sync.
